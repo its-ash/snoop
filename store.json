@@ -1,0 +1,11 @@
+{
+  "id": "snoop",
+  "name": "Snoop",
+  "repo": "its-ash/snoop",
+  "package": "com.itsash.snoop",
+  "tagline": "Hidden camera detector: a guided check of hotel rooms, rentals and changing rooms.",
+  "description": "Snoop walks you through five quick checks for hidden cameras: a Wi-Fi network scan for IP cameras (open video ports, ONVIF, camera makers), an infrared LED finder, a lens glint finder with the torch, a magnet sweep for hidden electronics, and a Bluetooth scan. A where-to-look guide covers smoke detectors, chargers, clocks and mirrors. Snoop helps you look but cannot guarantee a room is clear. Everything runs on your phone, with no ads and no tracking.",
+  "category": "Tools",
+  "icon": "assets/icon/logo-1024.png",
+  "homepage": "https://snoop.itsash.in/"
+}
