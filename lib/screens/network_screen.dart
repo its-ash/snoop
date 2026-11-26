@@ -221,7 +221,7 @@ class _HostScreen extends StatelessWidget {
               if (a.reasons.isEmpty)
                 const UiListTile('No camera signs', icon: Icons.check_circle_outline_rounded)
               else
-                for (final r in a.reasons) UiListTile(r, icon: Icons.chevron_right_rounded, dense: true),
+                for (final r in a.reasons) _ReasonRow(r),
             ],
           ),
           const UiGap(UiSpace.lg),
@@ -239,6 +239,32 @@ class _HostScreen extends StatelessWidget {
             ],
           ),
           const UiGap(UiSpace.lg),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReasonRow extends StatelessWidget {
+  const _ReasonRow(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: UiSpace.page, vertical: UiSpace.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const UiIconBox(Icons.chevron_right_rounded, size: 24),
+          const SizedBox(width: UiSpace.md),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(text, style: context.text.bodyMedium?.copyWith(color: context.colors.text)),
+            ),
+          ),
         ],
       ),
     );

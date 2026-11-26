@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 /**
  * Channels (names match `lib/platform/`):
  * - `com.itsash.snoop/device` (method): `keepScreenOn`, `vibrate(ms)`,
- *   `setTone([freqHz, periodMs])`, `stopTone`.
+ *   `setTone([freqHz, periodMs])`, `stopTone`, `sdkInt`.
  * - `com.itsash.snoop/field` (events): `[x, y, z, accuracy, uncalibrated]`.
  * - `com.itsash.snoop/net` (method): `networkInfo`, `multicast`, `ping`, `nsd`, `arp`.
  */
@@ -57,6 +57,7 @@ class MainActivity : FlutterActivity() {
                     tone.stop()
                     result.success(null)
                 }
+                "sdkInt" -> result.success(Build.VERSION.SDK_INT)
                 else -> result.notImplemented()
             }
         }

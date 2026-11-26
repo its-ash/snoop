@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M320 256h384v64h-384zM256 320h64v64h-64zM704 320h64v64h-64zM192 384h64v64h-64zM384 384h256v64h-256zM768 384h64v64h-64zM192 448h64v64h-64zM448 448h192v64h-192zM768 448h64v64h-64zM192 512h64v64h-64zM384 512h256v64h-256zM768 512h64v64h-64zM192 576h64v64h-64zM384 576h256v64h-256zM768 576h64v64h-64zM256 640h64v64h-64zM704 640h64v64h-64zM320 704h384v64h-384z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.22"/></filter><linearGradient id="fg" x1="256" y1="220" x2="768" y2="800" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FAE8FF"/></linearGradient>
+  </defs>
+  <g filter="url(#sh)"><path d="M 232 512 C 304 344 420 296 512 296 C 604 296 720 344 792 512 C 720 680 604 728 512 728 C 420 728 304 680 232 512 Z" fill="url(#fg)"/><circle cx="512" cy="512" r="138" fill="#86198F"/><circle cx="512" cy="512" r="80" fill="#F0ABFC" fill-opacity="0.35" stroke="#FFFFFF" stroke-width="18"/><circle cx="512" cy="512" r="34" fill="#FFFFFF"/><circle cx="566" cy="456" r="20" fill="#FEF08A"/></g>
+</svg>

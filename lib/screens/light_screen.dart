@@ -91,6 +91,8 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
   final _tracker = SpotTracker();
   final _clock = Stopwatch();
   CameraController? _controller;
+  Future<void>? _releasing;
+  int _openGen = 0;
   List<CameraDescription> _cameras = const [];
   CameraDescription? _camera;
   _Phase _phase = _Phase.starting;
@@ -118,7 +120,7 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _release();
+    unawaited(_release());
     _s.device.keepScreenOn(false);
     super.dispose();
   }
@@ -126,7 +128,7 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
-      _release();
+      unawaited(_release());
     } else if (state == AppLifecycleState.resumed && _controller == null && _phase == _Phase.ready) {
       _open();
     }
@@ -151,6 +153,7 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
       return;
     }
     await _s.device.keepScreenOn(true);
+    if (!mounted) return;
     await _open();
   }
 
@@ -162,7 +165,20 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
     return _cameras.isEmpty ? null : _cameras.first;
   }
 
+  Future<void> _disposeController(CameraController c) async {
+    try {
+      if (c.value.isStreamingImages) await c.stopImageStream();
+      await c.setFlashMode(FlashMode.off);
+    } catch (_) {}
+    try {
+      await c.dispose();
+    } catch (_) {}
+  }
+
   Future<void> _open() async {
+    final gen = ++_openGen;
+    await _releasing;
+    if (!mounted || gen != _openGen) return;
     final cam = _pick();
     if (cam == null) {
       if (mounted) setState(() => _phase = _Phase.unavailable);
@@ -176,8 +192,8 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
     );
     try {
       await c.initialize();
-      if (!mounted) {
-        await c.dispose();
+      if (!mounted || gen != _openGen) {
+        await _disposeController(c);
         return;
       }
       try {
@@ -185,31 +201,42 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
       } catch (_) {
         // No flash on this camera.
       }
+      if (!mounted || gen != _openGen) {
+        await _disposeController(c);
+        return;
+      }
       _clock.start();
       await c.startImageStream(_onFrame);
+      if (!mounted || gen != _openGen) {
+        await _disposeController(c);
+        return;
+      }
       setState(() {
         _controller = c;
         _camera = cam;
         _phase = _Phase.ready;
       });
     } catch (_) {
-      await c.dispose();
-      if (mounted) setState(() => _phase = _Phase.unavailable);
+      await _disposeController(c);
+      if (mounted && gen == _openGen) setState(() => _phase = _Phase.unavailable);
     }
   }
 
-  void _release() {
+  Future<void> _release() {
+    _openGen++;
     final c = _controller;
     _controller = null;
-    if (c != null) {
-      unawaited(() async {
-        try {
-          if (c.value.isStreamingImages) await c.stopImageStream();
-          await c.setFlashMode(FlashMode.off);
-        } catch (_) {}
-        await c.dispose();
-      }());
-    }
+    if (c == null) return _releasing ?? Future<void>.value();
+    final prev = _releasing;
+    late final Future<void> task;
+    task = () async {
+      await prev;
+      await _disposeController(c);
+    }().whenComplete(() {
+      if (_releasing == task) _releasing = null;
+    });
+    _releasing = task;
+    return task;
   }
 
   void _onFrame(CameraImage img) {
@@ -256,7 +283,8 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
     _tracker.reset();
     _lastMax = 0;
     _spots = const [];
-    _release();
+    await _release();
+    if (!mounted) return;
     await _open();
   }
 
@@ -380,7 +408,7 @@ class _LightScreenState extends State<LightScreen> with WidgetsBindingObserver {
         footer: _mode.tip,
         children: [
           for (var i = 0; i < _mode.steps.length; i++)
-            UiListTile('${i + 1}. ${_mode.steps[i]}', icon: Icons.chevron_right_rounded, dense: true, maxSubtitleLines: 3),
+            UiListTile('Step ${i + 1}', subtitle: _mode.steps[i], icon: Icons.chevron_right_rounded, dense: true, maxSubtitleLines: 4),
         ],
       ),
       const UiGap(UiSpace.md),

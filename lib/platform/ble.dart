@@ -79,11 +79,13 @@ class FlutterBlePlatform implements BlePlatform {
           hasManufacturerData: ad.manufacturerData.isNotEmpty,
         );
       }
-      controller.add(hits.values.toList());
+      if (!controller.isClosed) controller.add(hits.values.toList());
     });
     try {
       await FlutterBluePlus.startScan(timeout: duration);
-      final timer = Timer(duration + const Duration(milliseconds: 400), controller.close);
+      final timer = Timer(duration + const Duration(milliseconds: 400), () {
+        if (!controller.isClosed) controller.close();
+      });
       try {
         yield* controller.stream;
       } finally {
@@ -91,7 +93,10 @@ class FlutterBlePlatform implements BlePlatform {
       }
     } finally {
       await sub.cancel();
-      await FlutterBluePlus.stopScan();
+      if (!controller.isClosed) await controller.close();
+      try {
+        await FlutterBluePlus.stopScan();
+      } catch (_) {}
     }
   }
 
